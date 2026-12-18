@@ -460,9 +460,12 @@ function whenSummary(slots){
 const isImg = v => /^https?:\/\/|^data:image\/|\.(png|jpe?g|webp|svg|gif)$/i.test(String(v||"").trim());
 // Googleドライブの共有リンク（…/file/d/ID/view など）は、画像として表示できる形に直す（元の画像はドライブの1か所に置いたまま使える）
 const driveImg = v => { const m=String(v||"").match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/); return m ? "https://drive.google.com/thumbnail?id="+m[1]+"&sz=w1200" : String(v||"").trim(); };
-function fixImgs(list){ (list||[]).forEach(e=>{ e.logo=driveImg(e.logo); e.photo=driveImg(e.photo); if(!isImg(e.logo)) e.logo=""; if(!isImg(e.photo)) e.photo=""; }); return list; }
+// ロゴは管理表から1社1回だけ届く（logos）。イベント・企業には「#L:名前」で書いてあるので、ここで画像に戻す
+let LOGOS={};
+const logoOfRef = x => typeof x==="string" && x.indexOf("#L:")===0 ? (LOGOS[x.slice(3)]||"") : x;
+function fixImgs(list){ (list||[]).forEach(e=>{ e.logo=driveImg(logoOfRef(e.logo)); e.photo=driveImg(e.photo); if(!isImg(e.logo)) e.logo=""; if(!isImg(e.photo)) e.photo=""; }); return list; }
 // 企業カードのロゴも、ドライブの画像などをそのまま使える形に
-function fixCos(list){ return (list||[]).map(co=>{ co.logo=driveImg(co.logo); if(!isImg(co.logo)) co.logo=""; return co; }); }
+function fixCos(list){ return (list||[]).map(co=>{ co.logo=driveImg(logoOfRef(co.logo)); if(!isImg(co.logo)) co.logo=""; return co; }); }
 const photoOf = e => (e.apply ? e.logo : e.photo || e.logo) || PHOTO;
 const photoCls = e => (e.apply || !e.photo) && e.logo ? "logo" : "";
 // 「supported by 株式会社〇〇」の形（企業の関わりが空欄なら社名だけ）
@@ -793,7 +796,7 @@ function renderMine(){
 function load(){
   return API.post({action:"init",...who()}).then(r=>{
     if(!r.ok) throw new Error(r.error);
-    fixImgs(r.events); r.companies=fixCos(r.companies); DATA=r; READY=true; readyDone();
+    LOGOS=r.logos||{}; fixImgs(r.events); r.companies=fixCos(r.companies); DATA=r; READY=true; readyDone();
     // 次に開いたとき待たせないよう、登録済みかどうかと卒年だけをこのスマホに覚えておく（名前などは覚えない）
     try{ localStorage.setItem("ca.event.me", JSON.stringify({registered:!!r.me.registered, grad:r.me.grad||"", at:Date.now()})); }catch(x){}
     if(!$("#v-form").hidden) renderProfile(); // 先に開いていたフォームの「申し込む人」を本当の情報に
@@ -821,8 +824,9 @@ $("#fBack").onclick=()=>openDetail(EV,false);
 $("#doHome").onclick=()=>show("list");
 
 // 先に一覧を出す（前回の控え → だれでも見られる一覧）。自分の申込などは、LINEの確認のあとに入れ替わる
-function showPublic(events, companies){
+function showPublic(events, companies, logos){
   if(READY || !Array.isArray(events)) return;
+  LOGOS=logos||{};
   DATA={...DATA, events:fixImgs(events), companies:fixCos(companies)}; renderList();
   const id=Q.get("e"), e=id && events.find(x=>x.id===id);
   if(!e || !$("#v-form").hidden) return;
@@ -840,8 +844,8 @@ function showPublic(events, companies){
   openDetail(e,false);
 }
 if(!DEMO){
-  try{ const c=JSON.parse(localStorage.getItem("ca.event.list")||"null"); if(c && Date.now()-c.at<3*864e5) showPublic(c.events, c.companies); }catch(x){}
-  fetch(CONFIG.apiUrl).then(r=>r.json()).then(r=>{ if(!r.ok) return; try{ localStorage.setItem("ca.event.list",JSON.stringify({at:Date.now(),events:r.events,companies:r.companies||[]})); }catch(x){} showPublic(r.events, r.companies); }).catch(()=>{});
+  try{ const c=JSON.parse(localStorage.getItem("ca.event.list")||"null"); if(c && Date.now()-c.at<3*864e5) showPublic(c.events, c.companies, c.logos); }catch(x){}
+  fetch(CONFIG.apiUrl).then(r=>r.json()).then(r=>{ if(!r.ok) return; try{ localStorage.setItem("ca.event.list",JSON.stringify({at:Date.now(),events:r.events,companies:r.companies||[],logos:r.logos||{}})); }catch(x){} showPublic(r.events, r.companies, r.logos); }).catch(()=>{});
 }
 // ?e=イベントID でそのイベントのページを開く。&apply=1（LPの申込ボタンから）なら、申し込める日程が1つだけのときはそのままフォームへ
 startLine().then(go=>{ if(!go) return; return load().then(r=>{
