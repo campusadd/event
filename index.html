@@ -229,6 +229,38 @@ button{font:inherit;color:inherit}
 .grp ~ .grp{border-left-color:var(--star)}
 .tag.spon{background:var(--mark-soft);color:var(--mark-ink)}
 /* スポンサー企業のイベント：企業のページで申し込む */
+/* スポンサー企業：1社＝1カード */
+.cocard{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.cocard:hover{border-color:var(--accent)}
+.cocard .ch,.cohead{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center}
+.cohead{grid-template-columns:110px 1fr;margin:4px 0 12px}
+.clogo{height:52px;border:1px solid var(--line);border-radius:10px;background:#fff;display:grid;place-items:center;padding:6px;overflow:hidden}
+.cohead .clogo{height:62px}
+.clogo img{display:block;max-width:100%;max-height:38px;width:auto;height:auto;object-fit:contain}
+.cohead .clogo img{max-height:48px}
+.cind{font-size:11px;color:var(--muted)}
+.cname{font-size:16px;font-weight:700;line-height:1.4}
+.cohead .cname{font-size:19px}
+.cpoint{margin:0;font-size:13px;line-height:1.65}
+.cmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cmeta .t{font-size:11px;font-weight:700;border-radius:6px;padding:1px 8px;background:var(--soft);color:var(--muted)}
+.cmeta .t.on{background:var(--blue-soft);color:var(--blue)}
+.cmeta .nx{margin-left:auto;font-size:12px;font-weight:700;color:var(--accent)}
+.cbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
+.cbox h2{margin:0 0 8px;font-size:15px;font-weight:700;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+.cbox h2::before{content:"";width:12px;height:12px;background:var(--star);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.cbox ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.75}
+.cbox .jobs{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.cev{border-top:1px dashed var(--line);padding:10px 0}
+.cev:first-of-type{border-top:none;padding-top:2px}
+.cev b{display:block;font-size:15px}
+.cev .s{font-size:12px;color:var(--muted);white-space:pre-line}
+.cev .d{margin-top:6px;font-size:13px;font-weight:700;white-space:pre-line}
+.cev .h{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;border-radius:6px;padding:1px 8px;background:var(--blue-soft);color:var(--blue)}
+.cflyers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cflyers a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cflyers img{display:block;width:100%;height:auto}
+.cev .own{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--blue);cursor:pointer;background:none;border:0;padding:0;text-decoration:underline}
 .applyout{display:grid;gap:8px;justify-items:center;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 16px}
 .applyout .cta{width:100%;max-width:360px;text-decoration:none}
 .applyout p{margin:0;font-size:13px;color:var(--muted);line-height:1.7}
@@ -485,11 +517,54 @@ function renderList(){
   };
   // 「Campus Addで開催」と「スポンサー企業のイベント（申込は企業）」に分ける。片方しかなければ見出しは出さない
   const own=list.filter(e=>!e.apply), spon=list.filter(e=>e.apply);
-  const grp=(t,s,arr)=>[el("div",{className:"grp"},[el("b",{textContent:t}),el("span",{textContent:s})]), ...arr.map(card)];
-  box.replaceChildren(...(own.length && spon.length
-    ? [...grp("Campus Addで開催","Campus Addの会場で開く、ここだけの講座・イベント",own), ...grp("スポンサー企業のイベント","Campus Addのスポンサー企業が開く説明会など。申込は企業のページから",spon)]
-    : list.map(card)));
+  // スポンサー企業のイベントは、「企業」シートにある会社ごとに1枚のカードにまとめる（シートにない会社のイベントは、今までどおり1件1枚）
+  const cos=(DATA.companies||[]).filter(co=>spon.some(e=>co.events.includes(e.id)));
+  const loose=spon.filter(e=>!cos.some(co=>co.events.includes(e.id)));
+  const sponCards=[...cos.map(co=>coCard(co,spon.filter(e=>co.events.includes(e.id)))), ...loose.map(card)];
+  const grp=(t,s,arr)=>[el("div",{className:"grp"},[el("b",{textContent:t}),el("span",{textContent:s})]), ...arr];
+  box.replaceChildren(...(own.length && sponCards.length
+    ? [...grp("Campus Addで開催","Campus Addの会場で開く、ここだけの講座・イベント",own.map(card)), ...grp("スポンサー企業のイベント","Campus Addのスポンサー企業が開く説明会・インターンなど。申込は企業のページから",sponCards)]
+    : [...own.map(card), ...sponCards]));
   reveal(box);
+}
+// 企業のイベントの日程（文字）から、今日以降でいちばん近い日を「1/9（金）」の形で返す。なければ「随時」など
+function nextFromText(text){
+  const t=String(text||""), now=new Date(), y=now.getFullYear(), today=new Date(y,now.getMonth(),now.getDate());
+  const ds=[...t.matchAll(/(\d{1,2})\s*\/\s*(\d{1,2})/g)].map(m=>{ const mo=+m[1]-1, d=+m[2]; let dt=new Date(y,mo,d); if(dt<today && today-dt>60*864e5) dt=new Date(y+1,mo,d); return dt; }).filter(dt=>dt>=today).sort((a,b)=>a-b);
+  if(ds.length) return {t:+ds[0], label:(ds[0].getMonth()+1)+"/"+ds[0].getDate()+"（"+WD[ds[0].getDay()]+"）"};
+  return /随時|相談|順次/.test(t) ? {t:Infinity, label:"随時"} : null;
+}
+function coHow(evs){ const s=new Set(); evs.forEach(e=>String(e.how||"").split(/[・、,／/\s]+/).filter(Boolean).forEach(h=>s.add(h))); return [...s]; }
+function coCard(co,evs){
+  const nx=evs.map(e=>nextFromText(e.dates)).filter(Boolean).sort((a,b)=>a.t-b.t)[0];
+  const card=el("button",{type:"button",className:"cocard reveal"},[
+    el("div",{className:"ch"},[el("div",{className:"clogo"},[co.logo?el("img",{src:co.logo,alt:""}):el("span",{className:"cind",textContent:co.name})]), el("div",{},[el("div",{className:"cind",textContent:co.ind||""}), el("div",{className:"cname",textContent:co.name})])]),
+    co.sub?el("p",{className:"cpoint",textContent:co.sub}):null,
+    el("div",{className:"cmeta"},[...evs.slice(0,3).map(e=>el("span",{className:"t",textContent:e.title})), evs.length>3?el("span",{className:"t",textContent:"ほか"+(evs.length-3)}):null,
+      ...coHow(evs).map(h=>el("span",{className:"t on",textContent:h})), nx?el("span",{className:"nx",textContent:nx.t===Infinity?"随時":"次回 "+nx.label}):null])].filter(Boolean));
+  card.onclick=()=>openCompany(co);
+  return card;
+}
+function openCompany(co){
+  const evs=DATA.events.filter(e=>co.events.includes(e.id));
+  const spon=evs.filter(e=>e.apply), own=evs.filter(e=>!e.apply);
+  const urls=[...new Set(spon.map(e=>e.apply))];
+  $("#detail").replaceChildren(...[
+    el("div",{className:"cohead"},[el("div",{className:"clogo"},[co.logo?el("img",{src:co.logo,alt:""}):null]), el("div",{},[el("div",{className:"cind",textContent:[co.ind,co.base].filter(Boolean).join("｜")}), el("div",{className:"cname",textContent:co.name})])]),
+    co.sub?el("p",{className:"sub",textContent:co.sub}):null,
+    co.points&&co.points.length?el("div",{className:"cbox"},[el("h2",{textContent:"Campus Addの推しポイント"}), el("ul",{},co.points.map(p=>el("li",{textContent:p}))), co.jobs?el("p",{className:"jobs",textContent:"メイン募集職種："+co.jobs}):null]):null,
+    el("div",{className:"cbox"},[el("h2",{textContent:"イベントと日程"}),
+      ...spon.map(e=>el("div",{className:"cev"},[el("b",{textContent:e.title}), e.sub?el("div",{className:"s",textContent:e.sub}):null, e.body?el("div",{className:"s",textContent:e.body}):null,
+        e.dates?el("div",{className:"d",textContent:e.dates}):null, e.how?el("span",{className:"h",textContent:e.how}):null,
+        urls.length>1?el("a",{className:"cta",style:"margin-top:10px;text-decoration:none",href:e.apply,target:"_blank",rel:"noopener",textContent:"このイベントに申し込む"}):null])),
+      ...own.map(e=>{ const b=el("button",{type:"button",className:"own",textContent:"Campus Addで開催："+e.title+" →"}); b.onclick=()=>openDetail(e); return el("div",{className:"cev"},[b]); })]),
+    // チラシは会社ごとにまとめて出す（同じチラシに複数のイベントが載っていることが多いため）
+    (()=>{ const ph=[...new Set(spon.filter(e=>e.photo).map(e=>photoOf(e)))]; return ph.length?el("div",{className:"cbox"},[el("h2",{textContent:"企業のチラシ"}), el("div",{className:"cflyers"},ph.map(p=>el("a",{href:p,target:"_blank",rel:"noopener"},[el("img",{src:p,alt:"チラシ",loading:"lazy"})]))), el("p",{className:"jobs",textContent:"押すと大きく見られます"})]):null; })(),
+    urls.length===1?el("div",{className:"applyout"},[
+      el("a",{className:"cta",href:urls[0],target:"_blank",rel:"noopener",textContent:"企業のページで申し込む"}),
+      el("p",{textContent:"申込は企業のページで受け付けています。はじめての方は、マイページなどの登録が必要です。"})]):null
+  ].filter(Boolean));
+  show("detail");
 }
 function renderMe(){
   const n=DATA.me.apps.length;
