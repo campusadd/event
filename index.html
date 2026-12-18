@@ -844,7 +844,7 @@ function showPublic(events, companies, logos){
   openDetail(e,false);
 }
 if(!DEMO){
-  try{ const c=JSON.parse(localStorage.getItem("ca.event.list")||"null"); if(c && Date.now()-c.at<3*864e5) showPublic(c.events, c.companies, c.logos); }catch(x){}
+  try{ const c=JSON.parse(localStorage.getItem("ca.event.list")||"null"); if(c && Date.now()-c.at<30*60e3) showPublic(c.events, c.companies, c.logos); // 前回の一覧は30分以内のものだけ先に出す（古い一覧が見えないように） }catch(x){}
   fetch(CONFIG.apiUrl).then(r=>r.json()).then(r=>{ if(!r.ok) return; try{ localStorage.setItem("ca.event.list",JSON.stringify({at:Date.now(),events:r.events,companies:r.companies||[],logos:r.logos||{}})); }catch(x){} showPublic(r.events, r.companies, r.logos); }).catch(()=>{});
 }
 // ?e=イベントID でそのイベントのページを開く。&apply=1（LPの申込ボタンから）なら、申し込める日程が1つだけのときはそのままフォームへ
