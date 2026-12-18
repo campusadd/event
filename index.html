@@ -232,11 +232,11 @@ button{font:inherit;color:inherit}
 /* スポンサー企業：1社＝1カード */
 .cocard{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
 .cocard:hover{border-color:var(--accent)}
-.cocard .ch,.cohead{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center}
-.cohead{grid-template-columns:110px 1fr;margin:4px 0 12px}
-.clogo{height:52px;border:1px solid var(--line);border-radius:10px;background:#fff;display:grid;place-items:center;padding:6px;overflow:hidden}
+.cocard .ch,.cohead{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
+.cohead{grid-template-columns:130px 1fr;margin:4px 0 12px}
+.clogo{height:60px;border:1px solid var(--line);border-radius:10px;background:#fff;display:grid;place-items:center;padding:6px;overflow:hidden}
 .cohead .clogo{height:62px}
-.clogo img{display:block;max-width:100%;max-height:38px;width:auto;height:auto;object-fit:contain}
+.clogo img{display:block;max-width:100%;max-height:46px;width:auto;height:auto;object-fit:contain}
 .cohead .clogo img{max-height:48px}
 .cind{font-size:11px;color:var(--muted)}
 .cname{font-size:16px;font-weight:700;line-height:1.4}
@@ -537,10 +537,29 @@ function nextFromText(text){
   return /随時|相談|順次/.test(t) ? {t:Infinity, label:"随時"} : null;
 }
 function coHow(evs){ const s=new Set(); evs.forEach(e=>String(e.how||"").split(/[・、,／/\s]+/).filter(Boolean).forEach(h=>s.add(h))); return [...s]; }
+// 企業ロゴのまわりの白い余白を切り落として表示する（余白の多いロゴ画像でも小さくならないように）
+function trimImg(img){
+  img.addEventListener("load",function f(){
+    img.removeEventListener("load",f);
+    try{
+      const w=img.naturalWidth,h=img.naturalHeight; if(!w||!h) return;
+      const k=Math.min(1,600/Math.max(w,h)), cw=Math.round(w*k), ch=Math.round(h*k);
+      const c=document.createElement("canvas"); c.width=cw; c.height=ch; const g=c.getContext("2d"); g.drawImage(img,0,0,cw,ch);
+      const d=g.getImageData(0,0,cw,ch).data; let x0=cw,y0=ch,x1=-1,y1=-1;
+      for(let y=0;y<ch;y++) for(let x=0;x<cw;x++){ const i=(y*cw+x)*4; if(d[i+3]>20 && (d[i]<235||d[i+1]<235||d[i+2]<235)){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
+      if(x1<0) return;
+      const pad=Math.round(Math.max(x1-x0,y1-y0)*0.04), X=Math.max(0,x0-pad), Y=Math.max(0,y0-pad), W=Math.min(cw,x1+pad+1)-X, H=Math.min(ch,y1+pad+1)-Y;
+      if(W*H > cw*ch*0.8) return; // 余白が少なければそのまま
+      const o=document.createElement("canvas"); o.width=W; o.height=H; o.getContext("2d").drawImage(c,X,Y,W,H,0,0,W,H);
+      img.src=o.toDataURL("image/png");
+    }catch(e){ /* 切り落とせなくても、そのまま出す */ }
+  });
+  return img;
+}
 function coCard(co,evs){
   const nx=evs.map(e=>nextFromText(e.dates)).filter(Boolean).sort((a,b)=>a.t-b.t)[0];
   const card=el("button",{type:"button",className:"cocard reveal"},[
-    el("div",{className:"ch"},[el("div",{className:"clogo"},[co.logo?el("img",{src:co.logo,alt:""}):el("span",{className:"cind",textContent:co.name})]), el("div",{},[el("div",{className:"cind",textContent:co.ind||""}), el("div",{className:"cname",textContent:co.name})])]),
+    el("div",{className:"ch"},[el("div",{className:"clogo"},[co.logo?trimImg(el("img",{src:co.logo,alt:""})):el("span",{className:"cind",textContent:co.name})]), el("div",{},[el("div",{className:"cind",textContent:co.ind||""}), el("div",{className:"cname",textContent:co.name})])]),
     co.sub?el("p",{className:"cpoint",textContent:co.sub}):null,
     el("div",{className:"cmeta"},[...evs.slice(0,3).map(e=>el("span",{className:"t",textContent:e.title})), evs.length>3?el("span",{className:"t",textContent:"ほか"+(evs.length-3)}):null,
       ...coHow(evs).map(h=>el("span",{className:"t on",textContent:h})), nx?el("span",{className:"nx",textContent:nx.t===Infinity?"随時":"次回 "+nx.label}):null])].filter(Boolean));
@@ -552,12 +571,12 @@ function openCompany(co){
   const spon=evs.filter(e=>e.apply), own=evs.filter(e=>!e.apply);
   const urls=[...new Set(spon.map(e=>e.apply))];
   $("#detail").replaceChildren(...[
-    el("div",{className:"cohead"},[el("div",{className:"clogo"},[co.logo?el("img",{src:co.logo,alt:""}):null]), el("div",{},[el("div",{className:"cind",textContent:[co.ind,co.base].filter(Boolean).join("｜")}), el("div",{className:"cname",textContent:co.name})])]),
+    el("div",{className:"cohead"},[el("div",{className:"clogo"},[co.logo?trimImg(el("img",{src:co.logo,alt:""})):null]), el("div",{},[el("div",{className:"cind",textContent:[co.ind,co.base].filter(Boolean).join("｜")}), el("div",{className:"cname",textContent:co.name})])]),
     co.sub?el("p",{className:"sub",textContent:co.sub}):null,
     co.points&&co.points.length?el("div",{className:"cbox"},[el("h2",{textContent:"Campus Addの推しポイント"}), el("ul",{},co.points.map(p=>el("li",{textContent:p}))), co.jobs?el("p",{className:"jobs",textContent:"メイン募集職種："+co.jobs}):null]):null,
     el("div",{className:"cbox"},[el("h2",{textContent:"イベントと日程"}),
       ...spon.map(e=>el("div",{className:"cev"},[el("b",{textContent:e.title}), e.sub?el("div",{className:"s",textContent:e.sub}):null, e.body?el("div",{className:"s",textContent:e.body}):null,
-        e.dates?el("div",{className:"d",textContent:e.dates}):null, e.how?el("span",{className:"h",textContent:e.how}):null,
+        e.dates?el("div",{className:"d",textContent:e.dates}):null, e.place?el("div",{className:"s",textContent:"会場："+e.place}):null, e.how?el("span",{className:"h",textContent:e.how}):null,
         urls.length>1?el("a",{className:"cta",style:"margin-top:10px;text-decoration:none",href:e.apply,target:"_blank",rel:"noopener",textContent:"このイベントに申し込む"}):null])),
       ...own.map(e=>{ const b=el("button",{type:"button",className:"own",textContent:"Campus Addで開催："+e.title+" →"}); b.onclick=()=>openDetail(e); return el("div",{className:"cev"},[b]); })]),
     // チラシは会社ごとにまとめて出す（同じチラシに複数のイベントが載っていることが多いため）
