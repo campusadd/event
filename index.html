@@ -47,7 +47,9 @@ body{margin:0;color:var(--ink);font-family:var(--f-body);font-size:15px;line-hei
   background-color:var(--bg);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='240' viewBox='0 0 120 240'%3E%3Cpath d='M20 0c10 40-10 80 0 120s-10 80 0 120M70 0c-8 50 12 70 2 120s10 70-2 120M105 0c6 30-8 60 0 90s8 90-2 150' fill='none' stroke='%23000' stroke-opacity='.035' stroke-width='1.4'/%3E%3C/svg%3E")}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px 72px}
-h1,h2,h3{margin:0;line-height:1.4;text-wrap:balance;font-weight:500;letter-spacing:.12em}
+h1,h2,h3{margin:0;line-height:1.4;font-weight:500;letter-spacing:.12em}
+/* タイトルは「？」や空白の所で折り返す（言葉の途中で切らない。行の長さをそろえる設定は右に空白ができるので使わない） */
+.tnb{display:inline-block;word-break:auto-phrase}
 a{color:var(--blue)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--star);outline-offset:2px;border-radius:6px}
@@ -246,11 +248,12 @@ button{font:inherit;color:inherit}
 .cmeta .t{font-size:11px;font-weight:700;border-radius:6px;padding:1px 8px;background:var(--soft);color:var(--muted)}
 .cmeta .t.on{background:var(--blue-soft);color:var(--blue)}
 /* 次回の日付（随時）は、カードの右上に目立つように出す */
-.cocard.hasnx .ch{grid-template-columns:96px 1fr auto;gap:10px}
-.nxb{align-self:start;background:var(--star);color:#3a2a00;border-radius:12px;padding:5px 9px 6px;text-align:center;line-height:1.15;box-shadow:0 4px 10px -6px rgba(120,80,0,.6)}
-.nxb small{display:block;font-size:10px;font-weight:700;letter-spacing:.08em}
-.nxb b{display:block;font-size:15px;font-weight:800;white-space:nowrap}
-.nxb b i{font-style:normal;font-size:11px}
+.cocard{position:relative}
+.cocard.hasnx{margin-top:8px}
+.nxb{position:absolute;top:-11px;right:14px;background:var(--star);color:#3a2a00;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;line-height:1.5;white-space:nowrap;box-shadow:0 4px 10px -6px rgba(120,80,0,.6)}
+.nxb small{font-size:11px;font-weight:700;margin-right:4px}
+.cocard .ch>div{min-width:0}
+.cocard .cname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
 .cbox h2{margin:0 0 8px;font-size:15px;font-weight:700;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
 .cbox h2::before{content:"";width:12px;height:12px;background:var(--star);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
@@ -514,7 +517,7 @@ function renderList(){
       el("span",{className:"tx"},[
         el("span",{className:"k"},[el("span",{className:"tag kind",textContent:e.kind}), e.target?el("span",{className:"tag target",textContent:e.target}):null, ...statusTags(e), e.external?el("span",{className:"tag target ext",textContent:"詳しいページ"}):null, e.apply?el("span",{className:"tag spon",textContent:"申込は企業のページ"}):null]),
         e.company ? el("span",{className:"co"},[e.logo && e.photo ? el("img",{src:e.logo,alt:""}) : null, ...coText(e)].filter(Boolean)) : null,
-        el("b",{textContent:e.title}),
+        el("b",{},titleParts(e.title)),
         el("span",{className:"when",textContent:first ? whenText(first)+(more>0?` ほか${more}回`:"") : "日程は申込ページで確認"}),
         e.sub?el("small",{textContent:e.sub}):null
       ])
@@ -564,14 +567,20 @@ function trimImg(img){
   });
   return img;
 }
+// タイトルを「？」「！」や空白の所で区切り、区切りごとに折り返す（例：「早期選考、どこでつまずいた？」「振り返り講座」）
+function titleParts(t){ t=String(t||""); const m=t.match(/^(.+?[？?！!]|.+?)[\s　]+(.+)$/) || t.match(/^(.+?[？?！!])(.+)$/); return m ? [el("span",{className:"tnb",textContent:m[1]})," ",el("span",{className:"tnb",textContent:m[2]})] : [t]; }
+// 一覧のカードでは、支社名や（ ）の中を省いた短い社名にする（例：「トヨタモビリティパーツ 北海道統括支社」→「トヨタモビリティパーツ」）。詳しい画面は正式な名前
+const shortCo = n => String(n||"").replace(/[（(].*$/,"").replace(/[\s　]+\S*(支社|支店|営業所|事業所|本社)$/,"").trim() || n;
 function coCard(co,evs){
   const nx=evs.map(e=>nextFromText(e.dates)).filter(Boolean).sort((a,b)=>a.t-b.t)[0];
   const card=el("button",{type:"button",className:"cocard reveal"},[
-    el("div",{className:"ch"},[el("div",{className:"clogo"},[co.logo?trimImg(el("img",{src:co.logo,alt:""})):el("span",{className:"cind",textContent:co.name})]), el("div",{},[el("div",{className:"cind",textContent:co.ind||""}), el("div",{className:"cname",textContent:co.name})]), nx?el("div",{className:"nxb"},[el("small",{textContent:nx.t===Infinity?"開催":"次回"}), el("b",{},nx.t===Infinity?["随時"]:[nx.label.replace(/（.*$/,""), el("i",{textContent:nx.label.replace(/^[^（]*/,"")})])]):null].filter(Boolean)),
+    el("div",{className:"ch"},[el("div",{className:"clogo"},[co.logo?trimImg(el("img",{src:co.logo,alt:""})):el("span",{className:"cind",textContent:co.name})]), el("div",{},[el("div",{className:"cind",textContent:co.ind||""}), el("div",{className:"cname",textContent:shortCo(co.name),title:co.name})])]),
     co.sub?el("p",{className:"cpoint",textContent:co.sub}):null,
     el("div",{className:"cmeta"},[...evs.slice(0,3).map(e=>el("span",{className:"t",textContent:e.title})), evs.length>3?el("span",{className:"t",textContent:"ほか"+(evs.length-3)}):null,
       ...coHow(evs).map(h=>el("span",{className:"t on",textContent:h}))]),].filter(Boolean));
-  if(nx) card.classList.add("hasnx");
+  if(nx){ card.classList.add("hasnx"); card.append(el("span",{className:"nxb"},[el("small",{textContent:nx.t===Infinity?"開催":"次回"}), nx.t===Infinity?"随時":nx.label])); }
+  // 社名は1行で：入りきらない長い社名だけ、文字を少しずつ小さくする（いちばん小さくて12px）
+  const nm=card.querySelector(".cname"); const fit=()=>{ if(!nm.isConnected){ requestAnimationFrame(fit); return; } nm.style.fontSize=""; let px=parseFloat(getComputedStyle(nm).fontSize); while(nm.scrollWidth>nm.clientWidth+1 && px>12){ px-=.5; nm.style.fontSize=px+"px"; } }; requestAnimationFrame(fit);
   card.onclick=()=>openCompany(co);
   return card;
 }
@@ -618,7 +627,7 @@ function openDetail(e, push=true){
   $("#detail").replaceChildren(...[
     el("img",{className:"photo "+photoCls(e),src:photoOf(e),alt:"",width:1200,height:675}),
     el("p",{className:"kicker",textContent:e.kind}),
-    el("h1",{textContent:e.title}),
+    el("h1",{},titleParts(e.title)),
     e.sub?el("p",{className:"sub",textContent:e.sub}):null,
     el("dl",{className:"facts"},rows.flatMap(([k,v])=>[el("dt",{textContent:k}),el("dd",{textContent:v,style:"white-space:pre-line"})])),
     e.body?el("div",{className:"body"},[el("h3",{textContent:"内容"}),e.body]):null,
