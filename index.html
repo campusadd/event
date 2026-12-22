@@ -245,7 +245,12 @@ button{font:inherit;color:inherit}
 .cmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .cmeta .t{font-size:11px;font-weight:700;border-radius:6px;padding:1px 8px;background:var(--soft);color:var(--muted)}
 .cmeta .t.on{background:var(--blue-soft);color:var(--blue)}
-.cmeta .nx{margin-left:auto;font-size:12px;font-weight:700;color:var(--accent)}
+/* 次回の日付（随時）は、カードの右上に目立つように出す */
+.cocard.hasnx .ch{grid-template-columns:96px 1fr auto;gap:10px}
+.nxb{align-self:start;background:var(--star);color:#3a2a00;border-radius:12px;padding:5px 9px 6px;text-align:center;line-height:1.15;box-shadow:0 4px 10px -6px rgba(120,80,0,.6)}
+.nxb small{display:block;font-size:10px;font-weight:700;letter-spacing:.08em}
+.nxb b{display:block;font-size:15px;font-weight:800;white-space:nowrap}
+.nxb b i{font-style:normal;font-size:11px}
 .cbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
 .cbox h2{margin:0 0 8px;font-size:15px;font-weight:700;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
 .cbox h2::before{content:"";width:12px;height:12px;background:var(--star);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
@@ -562,10 +567,11 @@ function trimImg(img){
 function coCard(co,evs){
   const nx=evs.map(e=>nextFromText(e.dates)).filter(Boolean).sort((a,b)=>a.t-b.t)[0];
   const card=el("button",{type:"button",className:"cocard reveal"},[
-    el("div",{className:"ch"},[el("div",{className:"clogo"},[co.logo?trimImg(el("img",{src:co.logo,alt:""})):el("span",{className:"cind",textContent:co.name})]), el("div",{},[el("div",{className:"cind",textContent:co.ind||""}), el("div",{className:"cname",textContent:co.name})])]),
+    el("div",{className:"ch"},[el("div",{className:"clogo"},[co.logo?trimImg(el("img",{src:co.logo,alt:""})):el("span",{className:"cind",textContent:co.name})]), el("div",{},[el("div",{className:"cind",textContent:co.ind||""}), el("div",{className:"cname",textContent:co.name})]), nx?el("div",{className:"nxb"},[el("small",{textContent:nx.t===Infinity?"開催":"次回"}), el("b",{},nx.t===Infinity?["随時"]:[nx.label.replace(/（.*$/,""), el("i",{textContent:nx.label.replace(/^[^（]*/,"")})])]):null].filter(Boolean)),
     co.sub?el("p",{className:"cpoint",textContent:co.sub}):null,
     el("div",{className:"cmeta"},[...evs.slice(0,3).map(e=>el("span",{className:"t",textContent:e.title})), evs.length>3?el("span",{className:"t",textContent:"ほか"+(evs.length-3)}):null,
-      ...coHow(evs).map(h=>el("span",{className:"t on",textContent:h})), nx?el("span",{className:"nx",textContent:nx.t===Infinity?"随時":"次回 "+nx.label}):null])].filter(Boolean));
+      ...coHow(evs).map(h=>el("span",{className:"t on",textContent:h}))]),].filter(Boolean));
+  if(nx) card.classList.add("hasnx");
   card.onclick=()=>openCompany(co);
   return card;
 }
