@@ -50,6 +50,7 @@ body{margin:0;color:var(--ink);font-family:var(--f-body);font-size:15px;line-hei
 h1,h2,h3{margin:0;line-height:1.4;font-weight:500;letter-spacing:.12em}
 /* タイトルは「？」や空白の所で折り返す（言葉の途中で切らない。行の長さをそろえる設定は右に空白ができるので使わない） */
 .tnb{display:inline-block;word-break:auto-phrase}
+.tpre{display:block;font-size:.72em;color:var(--muted);letter-spacing:.04em;margin-bottom:2px;word-break:auto-phrase}
 a{color:var(--blue)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--star);outline-offset:2px;border-radius:6px}
@@ -521,7 +522,7 @@ function renderList(){
         el("span",{className:"k"},[el("span",{className:"tag kind",textContent:e.kind}), e.target?el("span",{className:"tag target",textContent:e.target}):null, ...statusTags(e), e.external?el("span",{className:"tag target ext",textContent:"詳しいページ"}):null, e.apply?el("span",{className:"tag spon",textContent:"申込は企業のページ"}):null]),
         e.company ? el("span",{className:"co"},[e.logo && e.photo ? el("img",{src:e.logo,alt:""}) : null, ...coText(e)].filter(Boolean)) : null,
         el("b",{},titleParts(e.title)),
-        el("span",{className:"when",textContent:first ? whenText(first)+(more>0?` ほか${more}回`:"") : "日程は申込ページで確認"}),
+        el("span",{className:"when"},first ? [el("span",{className:"tnb",textContent:whenText(first)}), more>0?" ":"", more>0?el("span",{className:"tnb",textContent:`ほか${more}回`}):""] : ["日程は申込ページで確認"]),
         e.sub?el("small",{textContent:e.sub}):null
       ])
     ];
@@ -571,7 +572,12 @@ function trimImg(img){
   return img;
 }
 // タイトルを「？」「！」や空白の所で区切り、区切りごとに折り返す（例：「早期選考、どこでつまずいた？」「振り返り講座」）
-function titleParts(t){ t=String(t||""); const m=t.match(/^(.+?[？?！!]|.+?)[\s　]+(.+)$/) || t.match(/^(.+?[？?！!])(.+)$/); return m ? [el("span",{className:"tnb",textContent:m[1]})," ",el("span",{className:"tnb",textContent:m[2]})] : [t]; }
+function titleParts(t){ t=String(t||"");
+  // 前半の一言（「？」「！」「｜」や空白まで）は小さく上に、残り（講座名・イベント名）を大きく出す。残りは空白の所で折り返す
+  const m=t.match(/^(.+?[？?！!｜|])[\s　]*(.+)$/) || t.match(/^(.+?)[\s　]+(.+)$/);
+  if(!m) return [t];
+  const main=m[2].split(/[\s　]+/).filter(Boolean), out=[el("span",{className:"tpre",textContent:m[1].replace(/[｜|]$/,"")})];
+  main.forEach((p,i)=>{ if(i) out.push(" "); out.push(el("span",{className:"tnb",textContent:p})); }); return out; }
 // 一覧のカードでは、支社名や（ ）の中を省いた短い社名にする（例：「トヨタモビリティパーツ 北海道統括支社」→「トヨタモビリティパーツ」）。詳しい画面は正式な名前
 // 省いた部分（支社名など）は、社名の下に小さく出す
 const restCo = n => { const a=String(n||""), b=shortCo(a); return a===b ? "" : a.slice(b.length).trim().replace(/^[（(]|[）)]$/g,""); };
