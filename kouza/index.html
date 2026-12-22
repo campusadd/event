@@ -198,13 +198,14 @@ footer{margin-top:40px;font-size:12px;color:var(--muted);text-align:center;displ
 .gets li{counter-increment:g;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;border:1.5px solid var(--accent);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;line-height:1.5}
 .gets li::before{content:counter(g);width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-num);font-size:15px}
 .gets li em{font-style:normal;background:linear-gradient(transparent 62%,var(--mark-soft) 62%)}
-.after{margin:0;font-weight:700;font-size:15px;text-align:center;background:var(--mark-soft);color:var(--mark-ink);border-radius:12px;padding:10px 12px}
+.after{margin:0;font-weight:800;font-size:15px;color:var(--ink);border-left:4px solid var(--mark);padding:2px 0 2px 12px}
 .bring{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
 .bring b{display:block}
-.meta{display:flex;flex-wrap:wrap;gap:6px}
-.meta span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.meta{margin:0;font-size:14px;font-weight:700;color:var(--muted)}
+.meta .for{display:block;font-size:13px;font-weight:500}
 .kdays{display:grid;gap:8px}
-.kday{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.kdays{gap:0!important;border-top:2px solid var(--ink)}
+.kday{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:12px 4px;background:none}
 .kday .t{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-weight:600;font-size:16px}
 .kday .t small{font-family:var(--f-body);font-size:12px;color:var(--muted);margin-left:2px}
 .teacher{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -247,7 +248,7 @@ footer{margin-top:40px;font-size:12px;color:var(--muted);text-align:center;displ
         <div><h3>この1時間で持ち帰れるもの</h3>
           <ol class="gets"><li><span>3年生のうちに内定を目指す、<em>自分用のロードマップ</em></span></li><li><span>「今やるべきこと」と<em>「絶対にやってはいけないこと」</em>の区別</span></li><li><span>来週から何をするかまで決まった、<em>行動リスト</em></span></li></ol></div>
         <p class="after">やることが見えれば、あとは1つずつ進めるだけです。</p>
-        <div><h3>日程</h3><div class="meta"><span>60分</span><span>各回6名</span><span>Campus Addに来るのがはじめて・まだ1〜2回の人向け</span></div>
+        <div><h3>日程</h3><p class="meta">60分・各回6名<span class="for">※Campus Addに来るのがはじめて・まだ1〜2回の人向けの講座です</span></p>
           <div class="kdays" data-ev="start2701" style="margin-top:10px">
             <div class="kday" data-d="2027/01/06" data-t="13:00"><span class="t">1/6<small>（水）</small> 13:00〜14:00</span><span class="pill ok">受付中</span></div>
             <div class="kday" data-d="2027/01/12" data-t="14:30"><span class="t">1/12<small>（火）</small> 14:30〜15:30</span><span class="pill ok">受付中</span></div>
@@ -269,7 +270,7 @@ footer{margin-top:40px;font-size:12px;color:var(--muted);text-align:center;displ
           <ol class="gets"><li><span><em>どこで落ちたのか</em>、の答え</span></li><li><span>次の選考までに<em>直すポイント</em></span></li><li><span>選考を受けるたびに自分でふり返れる、<em>選考攻略ノートの使い方</em></span></li></ol></div>
         <p class="after">4人までの少人数なので、1人ずつの選考をしっかり見られます。</p>
         <div class="bring"><b>持ち物：ふり返りたい選考を1社</b>「選考攻略ノート」に書いてきてください。聞かれたこと・答えたことなど、覚えている範囲でOKです。<br><a href="https://liff.line.me/2012298807-kgJucTwh">選考攻略ノートを開く</a></div>
-        <div><h3>日程</h3><div class="meta"><span>60分</span><span>各回4名</span></div>
+        <div><h3>日程</h3><p class="meta">60分・各回4名</p>
           <div class="kdays" data-ev="furikaeri2701" style="margin-top:10px">
             <div class="kday" data-d="2027/01/19" data-t="14:30"><span class="t">1/19<small>（火）</small> 14:30〜15:30</span><span class="pill ok">受付中</span></div>
             <div class="kday" data-d="2027/01/25" data-t="13:00"><span class="t">1/25<small>（月）</small> 13:00〜14:00</span><span class="pill ok">受付中</span></div>
