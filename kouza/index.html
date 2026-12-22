@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Campus Addの講座（就活ロードマップ講座・早期選考の振り返り講座）の案内と参加申込">
+<title>Campus Add講座</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=M+PLUS+2:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Campus Add講座のページ。クレスコのトーク会のページの土台を使い、落ち着いた見た目にする。講座が増えたら <article class="kouza"> を足す */
+:root{
+  --bg:#f5f8fc; --surface:#ffffff; --soft:#e7eef8; --ink:#26303d; --muted:#5f6b7a; --line:#d6e0ee;
+  --accent:#1f5fae; --accent-ink:#ffffff; --mark:#f2b705; --mark-soft:#fff3c7; --mark-ink:#7a5600;
+  --hero:linear-gradient(160deg,#dde9f8 0%,#f3f7fd 55%,#fff8dc 100%);
+  --wait:#5f7f9f; --wait-soft:#e3ebf3; --danger:#c62828; --danger-soft:#fdeaea; --line-green:#06c755;
+  --f-body:"M PLUS 2","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  --f-num:"Outfit","M PLUS 2",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141c; --surface:#161e2a; --soft:#1e2a3a; --ink:#edf2f8; --muted:#a2afc0; --line:#2a3647;
+  --accent:#7fb0f0; --accent-ink:#0b1626; --mark:#f5c430; --mark-soft:#3a3016; --mark-ink:#f8dc8a;
+  --hero:linear-gradient(160deg,#172a44 0%,#161e2a 60%,#2a2814 100%);
+  --wait:#9fbbd8; --wait-soft:#1e2c3d; --danger:#ff8a80; --danger-soft:#3a1c1c; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#161e2a; --soft:#1e2a3a; --ink:#edf2f8; --muted:#a2afc0; --line:#2a3647;
+  --accent:#7fb0f0; --accent-ink:#0b1626; --mark:#f5c430; --mark-soft:#3a3016; --mark-ink:#f8dc8a;
+  --hero:linear-gradient(160deg,#172a44 0%,#161e2a 60%,#2a2814 100%);
+  --wait:#9fbbd8; --wait-soft:#1e2c3d; --danger:#ff8a80; --danger-soft:#3a1c1c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;font-weight:500;line-height:1.75;letter-spacing:.02em;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:20px 64px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.3}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px;border-radius:6px}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+
+.hero{display:grid;gap:14px;padding:28px 16px 24px;justify-items:center;text-align:center;background:var(--hero);border:1px solid var(--line);border-radius:20px}
+.brand{width:200px;height:34px;overflow:hidden;background:#fff;border-radius:8px;box-sizing:content-box;padding:8px 12px}
+.brand img{display:block;width:247px;height:81px;max-width:none;margin:-23px 0 0 -23px}
+.hero h1{font-weight:800;font-size:clamp(24px,6.6vw,36px);letter-spacing:.04em;line-height:1.4}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--mark-soft) 62%)}
+.hero .sub{font-weight:800;font-size:16px;color:var(--ink);letter-spacing:.06em}
+.hero h1 small{display:block;font-size:15px;letter-spacing:.12em;color:var(--accent);margin-bottom:8px}
+/* ロゴの黄色い星を見出しの飾りに */
+.hero h1 small::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:.45em;vertical-align:-.1em;background:var(--mark);
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.hero p{margin:0 auto;max-width:32em;color:var(--muted)}
+.points{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 0;padding:0;list-style:none;width:100%}
+.points li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 8px;font-size:13px;font-weight:700;line-height:1.45}
+.points li b{display:block;font-family:var(--f-num);font-size:20px;color:var(--accent);line-height:1.2}
+.cta{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border:none;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16px;padding:15px 18px;cursor:pointer;text-decoration:none}
+.cta:hover{filter:brightness(1.06)}
+.cta.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.cta.line{background:var(--line-green);color:#fff}
+.cta[disabled]{opacity:.6;cursor:wait}
+.hero .cta{max-width:340px;margin-top:4px}
+
+.notice{margin-top:14px;background:var(--mark-soft);color:var(--mark-ink);border-radius:10px;padding:10px 14px;font-size:13px}
+section{margin-top:34px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}
+.sec-h h2{font-size:19px}
+.sec-h .count{font-family:var(--f-num);font-size:12px;color:var(--muted)}
+.topics{display:flex;flex-wrap:wrap;gap:8px}
+.topics span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}
+.lead{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.feature{background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:18px 18px 16px;display:grid;gap:8px;position:relative}
+.feature .tag{justify-self:start;background:var(--mark);color:#3a2a00;font-weight:800;font-size:12px;letter-spacing:.08em;border-radius:999px;padding:2px 12px}
+.feature h3{font-size:18px;line-height:1.5}
+.feature p{margin:0;font-size:14px}
+.talks{margin:12px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.talks li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;line-height:1.5}
+.flow{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.flow li{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.flow li b{font-family:var(--f-num);color:var(--accent);font-size:13px;letter-spacing:.06em;text-align:center;border-right:1px dashed var(--line);padding-right:8px}
+.flow li span strong{display:block;font-size:15px}
+.safe{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.safe li{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700}
+.safe li::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px}
+@media (max-width:480px){ .talks{grid-template-columns:1fr} }
+
+/* 日程：日付の札＋その日の3コマ */
+.days{display:grid;gap:10px}
+.day{display:grid;grid-template-columns:76px 1fr;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.day .date{display:grid;place-content:center;text-align:center;background:var(--soft);border-right:1px dashed var(--line);padding:10px 4px;font-family:var(--f-num)}
+.date .m{font-size:11px;color:var(--muted);letter-spacing:.06em}
+.date .d{font-variant-numeric:tabular-nums;font-size:26px;font-weight:600;line-height:1.1}
+.date .w{font-size:11px;color:var(--muted);font-family:var(--f-body);font-weight:700}
+.slots{display:grid;gap:6px;padding:10px 12px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);text-align:left;width:100%;cursor:pointer}
+.slot .t{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-size:16px;font-weight:600}
+.slot:hover:not([disabled]){border-color:var(--accent)}
+.slot[disabled]{cursor:default;opacity:.75}
+.slot[disabled] .t{color:var(--muted)}
+.pill{font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;letter-spacing:.03em;white-space:nowrap}
+.pill.ok{background:var(--mark-soft);color:var(--mark-ink)}
+.pill.full{background:var(--soft);color:var(--muted)}
+.pill.soldout{background:var(--danger);color:#fff}
+.slot.soldout{opacity:1;border-color:var(--danger-soft);background:var(--danger-soft)}
+.choices label.soldout input:disabled+span{color:var(--danger);background:var(--danger-soft);border-color:var(--danger-soft);text-decoration:none}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:18px 16px;color:var(--muted);font-size:14px}
+
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:14px}
+.facts dt{color:var(--muted);font-size:12px;font-weight:700;padding-top:2px}
+.facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.facts small{color:var(--muted);font-size:12px}
+/* 注意書きは押せるように見えないよう、枠のない箇条書きにする */
+.rules{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.rules li{position:relative;padding-left:22px;font-size:14px}
+.rules li::before{content:"";position:absolute;left:4px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--mark)}
+.target{background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:15px;letter-spacing:.08em;border-radius:999px;padding:4px 18px}
+
+.office{margin:0;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left}
+.office img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.office figcaption{padding:14px 16px;display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.office figcaption b{font-size:17px;color:var(--ink)}
+.office .map{justify-self:start;margin-top:6px;font-size:13px;font-weight:700;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:4px 14px;text-decoration:none}
+
+/* 申込フォーム */
+.qform{display:grid;gap:14px}
+.q{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;margin:0;min-width:0;display:grid;gap:10px}
+.q.bad{border-color:var(--danger)}
+.qt{font-weight:700;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.req,.opt{font-size:10px;font-weight:700;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.req{background:var(--mark-soft);color:var(--mark-ink)}
+.opt{background:var(--soft);color:var(--muted)}
+.qh{font-size:12px;color:var(--muted);margin:-4px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.qh.box{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-height:200px;overflow:auto}
+.qe{color:var(--danger);font-size:12px;font-weight:700;margin:0}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choices.stack{flex-direction:column}
+.choices label{position:relative;cursor:pointer}
+.choices.stack label{width:100%}
+.choices input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.choices span{display:block;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;background:var(--bg)}
+.choices input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.choices input:focus-visible+span{outline:3px solid var(--mark);outline-offset:2px}
+.choices input:disabled+span{color:var(--muted);background:var(--soft);cursor:default;text-decoration:line-through}
+.choices input:disabled{cursor:default}
+.sgroup{display:grid;gap:6px}
+.sgroup b{font-size:13px}
+.qform input[type="text"],.qform textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.qform textarea{min-height:110px;resize:vertical}
+.errbox{background:var(--surface);border:1.5px solid var(--danger);color:var(--danger);border-radius:12px;padding:12px 14px;font-size:13px;font-weight:700}
+.fallback{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 0}
+.thanks{text-align:center;padding:24px 0;display:grid;gap:14px;justify-items:center}
+.thanks .big{font-weight:800;font-size:28px;color:var(--accent)}
+.thanks .picked{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-weight:700}
+.thanks p{margin:0;color:var(--muted);font-size:14px}
+.thanks .cta{max-width:340px}
+footer{margin-top:40px;font-size:12px;color:var(--muted);text-align:center;display:grid;gap:4px}
+@media (max-width:480px){
+  .points li{font-size:12px;padding:8px 6px}
+  .day{grid-template-columns:64px 1fr}
+  .date .d{font-size:22px}
+  .slots{padding:8px 10px}
+}
+.applybox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 18px;display:grid;gap:12px;justify-items:center;text-align:center}
+.applybox .st{margin:0;font-weight:800}
+.applybox .small{margin:0;font-size:13px;color:var(--muted)}
+.cta.big{max-width:360px;font-size:17px;padding:17px 18px}
+.cta.off{background:var(--soft);color:var(--muted);pointer-events:none}
+.day.one .slot{cursor:default}
+/* ---- ここから：講座ページの見た目 ---- */
+.hero{text-align:left;justify-items:start;padding:26px 20px 22px}
+.hero .brand{margin-bottom:2px}
+.hero h1 small{margin-bottom:10px}
+.pick{display:grid;gap:8px;width:100%;margin-top:6px}
+.pick a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.pick a:hover{border-color:var(--accent)}
+.pick small{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.pick b{font-size:16px}
+.pick i{font-style:normal;font-family:var(--f-num);color:var(--accent);font-size:20px}
+.kouza{margin-top:34px;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.kouza>img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center 40%}
+.kin{padding:18px 18px 22px;display:grid;gap:18px}
+.knum{display:inline-block;justify-self:start;background:var(--mark);color:#3a2a00;font-weight:800;font-size:12px;letter-spacing:.08em;border-radius:999px;padding:2px 12px}
+.kin h2{font-size:clamp(21px,5.6vw,26px);font-weight:800;letter-spacing:.03em}
+.kin .catch{margin:-8px 0 0;font-weight:800;color:var(--accent);font-size:16px}
+.kin h3{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.kin h3::before{content:"";width:.85em;height:.85em;background:var(--mark);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.who{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.who li{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700}
+.who li::before{content:"✓";flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:12px;font-weight:800}
+.gets{margin:0;padding:0;list-style:none;counter-reset:g;display:grid;gap:8px}
+.gets li{counter-increment:g;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;border:1.5px solid var(--accent);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;line-height:1.5}
+.gets li::before{content:counter(g);width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-num);font-size:15px}
+.gets li em{font-style:normal;background:linear-gradient(transparent 62%,var(--mark-soft) 62%)}
+.after{margin:0;font-weight:700;font-size:15px;text-align:center;background:var(--mark-soft);color:var(--mark-ink);border-radius:12px;padding:10px 12px}
+.bring{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.bring b{display:block}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.kdays{display:grid;gap:8px}
+.kday{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.kday .t{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-weight:600;font-size:16px}
+.kday .t small{font-family:var(--f-body);font-size:12px;color:var(--muted);margin-left:2px}
+.teacher{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.nb{display:inline-block}
+.teacher img{width:110px;height:110px;max-width:none;border-radius:50%;object-fit:cover;object-position:center 20%}
+.teacher .nm{font-size:12px;color:var(--muted);font-weight:700}
+.teacher .nm b{display:block;font-size:18px;color:var(--ink)}
+.teacher p{margin:6px 0 0;font-size:14px;line-height:1.7}
+@media (max-width:420px){ .teacher{grid-template-columns:84px 1fr;gap:12px} .teacher img{width:84px;height:84px} }
+.closing{text-align:center;display:grid;gap:6px;margin-top:34px}
+.closing b{font-size:18px}
+.closing span{font-size:14px;color:var(--muted)}
+.closing .cta-word{font-weight:800;color:var(--accent);font-size:17px;margin-top:6px}
+.opening{pointer-events:none;opacity:.7}
+.openmsg{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;max-width:480px;margin:0 auto;background:#26303d;color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;font-weight:700;text-align:center;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <header class="hero">
+      <div class="brand"><img src="campus-add-logo.png" alt="Campus Add" width="300" height="98"></div>
+      <div class="eyebrow">28卒向け・少人数・参加無料</div>
+      <h1><small>Campus Add講座</small><span class="nb">悩む時間を</span><em class="nb">動ける時間に。</em></h1>
+      <p>少人数で、あなたの状況に合わせて一緒に整理します。<br>いまの自分に近いほうを選んでください。</p>
+      <nav class="pick">
+        <a href="#start"><span><small>就活、なかなか進んでいない人は</small><b>3年生のうちに内定へ 就活ロードマップ講座</b></span><i>›</i></a>
+        <a href="#furikaeri"><span><small>早期選考で思うような結果が出なかった人は</small><b>早期選考、どこでつまずいた？ 振り返り講座</b></span><i>›</i></a>
+      </nav>
+    </header>
+
+    <article class="kouza" id="start">
+      <img src="photo-start.jpg" alt="Campus Addでスタッフが学生のテーブルの横に立って話している様子" width="1400" height="933">
+      <div class="kin">
+        <span class="knum">講座 01</span>
+        <h2>3年生のうちに内定へ 就活ロードマップ講座</h2>
+        <p class="catch">今始めれば、まだ間に合う。内定までにやることを1時間で整理</p>
+        <div><h3>こんな人に</h3>
+          <ul class="who"><li>就活、何から始めればいいかわからない</li><li>周りが動き出していて、焦っている</li><li>サイトに登録しただけで止まっている</li></ul></div>
+        <div><h3>この1時間で持ち帰れるもの</h3>
+          <ol class="gets"><li><span>3年生のうちに内定を目指す、<em>自分用のロードマップ</em></span></li><li><span>「今やるべきこと」と<em>「絶対にやってはいけないこと」</em>の区別</span></li><li><span>来週から何をするかまで決まった、<em>行動リスト</em></span></li></ol></div>
+        <p class="after">やることが見えれば、あとは1つずつ進めるだけです。</p>
+        <div><h3>日程</h3><div class="meta"><span>60分</span><span>各回6名</span><span>Campus Addに来るのがはじめて・まだ1〜2回の人向け</span></div>
+          <div class="kdays" data-ev="start2701" style="margin-top:10px">
+            <div class="kday" data-d="2027/01/06" data-t="13:00"><span class="t">1/6<small>（水）</small> 13:00〜14:00</span><span class="pill ok">受付中</span></div>
+            <div class="kday" data-d="2027/01/12" data-t="14:30"><span class="t">1/12<small>（火）</small> 14:30〜15:30</span><span class="pill ok">受付中</span></div>
+            <div class="kday" data-d="2027/01/18" data-t="13:00"><span class="t">1/18<small>（月）</small> 13:00〜14:00</span><span class="pill ok">受付中</span></div>
+          </div></div>
+        <a class="cta line big" data-apply="start2701" href="https://liff.line.me/2012298807-AJLjQIk8?e=start2701&amp;apply=1">LINEで申し込む</a>
+      </div>
+    </article>
+
+    <article class="kouza" id="furikaeri">
+      <img src="photo-furikaeri.jpg" alt="Campus Addで学生とスタッフがテーブルを囲み、資料を見ながら話している様子" width="1400" height="933">
+      <div class="kin">
+        <span class="knum">講座 02</span>
+        <h2>早期選考、どこでつまずいた？ 振り返り講座</h2>
+        <p class="catch">受けた選考を1社ふり返って、次の選考に活かす</p>
+        <div><h3>こんな人に</h3>
+          <ul class="who"><li>早期選考で落ちたけど、理由がわからない</li><li>次も同じところで落ちそうで不安</li><li>ESと面接のどこを直せばいいかわからない</li></ul></div>
+        <div><h3>この1時間で持ち帰れるもの</h3>
+          <ol class="gets"><li><span><em>どこで落ちたのか</em>、の答え</span></li><li><span>次の選考までに<em>直すポイント</em></span></li><li><span>選考を受けるたびに自分でふり返れる、<em>選考攻略ノートの使い方</em></span></li></ol></div>
+        <p class="after">4人までの少人数なので、1人ずつの選考をしっかり見られます。</p>
+        <div class="bring"><b>持ち物：ふり返りたい選考を1社</b>「選考攻略ノート」に書いてきてください。聞かれたこと・答えたことなど、覚えている範囲でOKです。<br><a href="https://liff.line.me/2012298807-kgJucTwh">選考攻略ノートを開く</a></div>
+        <div><h3>日程</h3><div class="meta"><span>60分</span><span>各回4名</span></div>
+          <div class="kdays" data-ev="furikaeri2701" style="margin-top:10px">
+            <div class="kday" data-d="2027/01/19" data-t="14:30"><span class="t">1/19<small>（火）</small> 14:30〜15:30</span><span class="pill ok">受付中</span></div>
+            <div class="kday" data-d="2027/01/25" data-t="13:00"><span class="t">1/25<small>（月）</small> 13:00〜14:00</span><span class="pill ok">受付中</span></div>
+          </div></div>
+        <a class="cta line big" data-apply="furikaeri2701" href="https://liff.line.me/2012298807-AJLjQIk8?e=furikaeri2701&amp;apply=1">LINEで申し込む</a>
+      </div>
+    </article>
+
+    <section>
+      <div class="sec-h"><h2>講師</h2></div>
+      <div class="teacher">
+        <img src="photo-teacher.jpg" alt="講師の赤坂 武道" width="600" height="600" loading="lazy">
+        <div><div class="nm">Campus Add 代表<b id="tname">赤坂 武道</b></div>
+          <p>納得いく就活を進めるためには今がとても大事な時期。<br>この講座でやるべきことをハッキリさせよう！</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-h"><h2>講座のあとも、しっかりサポート</h2></div>
+      <figure class="office">
+        <img src="campus-add-room.jpg" alt="Campus Add の室内。本棚の前にテーブル席とカラフルなスツールが並ぶ明るいスペース" width="1600" height="1067" loading="lazy">
+        <figcaption><b>終わったあと、そのまま相談もできます</b><span>相談の予約に空席があれば、講座のあとにそのままスタッフに相談できます。講座で決めたことを、次の来館で一緒に進めていきましょう。</span>
+          <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%9C%AD%E5%B9%8C%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%8D%971%E6%9D%A1%E6%9D%B13%E4%B8%81%E7%9B%AE10-13" target="_blank" rel="noopener">地図を開く</a></figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <div class="sec-h"><h2>開催概要</h2></div>
+      <dl class="facts">
+        <dt>会場</dt><dd>Campus Add<br><small>札幌市中央区南1条東3丁目10-13 アイパスビル3F<br>地下鉄東西線「バスセンター前」駅 6番出口から徒歩2分</small></dd>
+        <dt>対象</dt><dd>28卒の方</dd>
+        <dt>参加費</dt><dd>無料</dd>
+        <dt>服装</dt><dd>私服でOK</dd>
+        <dt>持ち物</dt><dd>スマホ・筆記用具</dd>
+        <dt>締切</dt><dd>各回の開始時刻まで（定員になりしだい締め切ります）</dd>
+      </dl>
+    </section>
+
+    <section>
+      <div class="sec-h"><h2>申し込む前に</h2></div>
+      <ul class="rules">
+        <li>申込はCampus Addの公式LINEから。来館予約で登録したことがある方は、名前などの入力はいりません。</li>
+        <li>キャンセルや遅れる場合は、Campus Addの公式LINEでご連絡ください。</li>
+      </ul>
+    </section>
+
+    <div class="closing"><b>講座のあとも、しっかりサポート。</b><span>相談の予約に空席があれば、終わったあとそのまま相談もできます。</span><span class="cta-word">就活するならCampus Addへ。</span></div>
+
+    <footer><span>内容は変更になる場合があります。最新情報はこのページで確認してください。</span><span>運営：Campus Add（株式会社エス・イー・ジャパン）</span></footer>
+  </main>
+</div>
+
+<script>
+// 残りの席を表示（読めなくても、申込ボタンはそのまま使える）
+const API = "https://script.google.com/macros/s/AKfycbwfGR-XHbmPhWXb7qn69VTMTOnCXIw9aVLmc-3wRB4qzYQ-SifYMEBJWX186_W_6gM8_w/exec";
+fetch(API).then(r => r.json()).then(d => {
+  document.querySelectorAll(".kdays").forEach(box => {
+    const ev = (d.events || []).find(e => e.id === box.dataset.ev); if (!ev) return;
+    let open = 0;
+    box.querySelectorAll(".kday").forEach(row => {
+      const sl = (ev.slots || []).find(s => s.date === row.dataset.d && s.start === row.dataset.t); const p = row.querySelector(".pill");
+      if (!sl) { p.textContent = "受付終了"; p.className = "pill full"; return; }
+      if (sl.closed) { p.textContent = "受付終了"; p.className = "pill full"; }
+      else if (sl.cap && sl.left <= 0) { p.textContent = "満席"; p.className = "pill soldout"; }
+      else { p.textContent = sl.cap ? "残り" + sl.left + "席" : "受付中"; p.className = "pill ok"; open++; }
+    });
+    if (!open) { const a = document.querySelector('[data-apply="' + box.dataset.ev + '"]'); a.classList.add("off"); a.textContent = "受付は終了しました"; }
+  });
+}).catch(() => {});
+// 押したらすぐ反応する（LINEの申込画面が開くまで数秒かかるため）
+document.addEventListener("click", e=>{
+  const a=e.target.closest('a[href*="liff.line.me"]'); if(!a) return;
+  a.classList.add("opening");
+  let m=document.querySelector(".openmsg"); if(!m){ m=document.createElement("div"); m.className="openmsg"; m.setAttribute("role","status"); document.body.append(m); }
+  m.textContent="LINEで画面を開いています。そのまま少しお待ちください…"; m.hidden=false;
+  setTimeout(()=>{ a.classList.remove("opening"); m.hidden=true; }, 8000);
+});
+</script>
+</body>
+</html>
