@@ -488,10 +488,24 @@ const targetOk = e => !e.target || !DATA.me.grad || e.target.split(/[・,、，\
 const IO = "IntersectionObserver" in window ? new IntersectionObserver(es=>es.forEach(x=>{ if(x.isIntersecting){ x.target.classList.add("in"); IO.unobserve(x.target); } }),{rootMargin:"0px 0px -40px 0px"}) : null;
 function reveal(root){ (root||document).querySelectorAll(".reveal:not(.in)").forEach(n=>{ if(IO) IO.observe(n); else n.classList.add("in"); }); }
 
+// スマホの戻るボタン：一覧以外の画面を開いたら「戻る履歴」を1つだけ積む。戻るを押すと、フォーム→詳しい画面、それ以外→一覧に戻る
+let NAV_PUSHED=false, NAV_POP=false;
+function cleanUrl(){ try{ history.replaceState(history.state,"",location.pathname+(/demo=1/.test(location.search)?"?demo=1":"")); }catch(x){} }
 function show(view){
   ["list","detail","form","done","mine"].forEach(v=>{ $("#v-"+v).hidden = v!==view; });
   window.scrollTo(0,0);
+  if(view!=="list" && !NAV_PUSHED && !NAV_POP){ try{ history.pushState({ca:1},"",location.href); NAV_PUSHED=true; }catch(x){} }
 }
+// ページの中の「一覧へ」ボタン：戻る履歴を積んでいたら、スマホの戻ると同じ動きにする（履歴がたまらないように）
+function goList(){ if(NAV_PUSHED){ history.back(); } else { cleanUrl(); show("list"); } }
+window.addEventListener("popstate",()=>{
+  NAV_PUSHED=false;
+  const cur=["detail","form","done","mine"].find(v=>!$("#v-"+v).hidden);
+  NAV_POP=true;
+  try{ if(cur==="form" && typeof EV!=="undefined" && EV){ openDetail(EV,false); } else { cleanUrl(); show("list"); } }
+  finally{ NAV_POP=false; }
+  if(cur==="form"){ try{ history.pushState({ca:1},"",location.href); NAV_PUSHED=true; }catch(x){} } // 詳しい画面からも、もう一度戻れるように
+});
 // 状態の札（申込済み・残りわずか・満席・受付終了）
 function statusTags(e){
   if(e.apply) return []; // スポンサー企業のイベント（申込は企業）は、空き状況をCampus Addでは持たない
@@ -527,7 +541,7 @@ function renderList(){
       ])
     ];
     // 作り込んだLPがあるイベントは、LPへ飛ぶ
-    const card = e.external ? el("a",{className:"ecard reveal",href:e.external,target:"_blank",rel:"noopener"},kids) : el("button",{type:"button",className:"ecard reveal"},kids);
+    const card = e.external ? el("a",Object.assign({className:"ecard reveal",href:e.external}, /^https:\/\/campusadd\.github\.io\//.test(e.external) ? {} : {target:"_blank",rel:"noopener"}),kids) /* 自分たちのページ（講座のページなど）は同じ画面で開く＝スマホの戻るで一覧に戻れる */ : el("button",{type:"button",className:"ecard reveal"},kids);
     if(!targetOk(e)) card.classList.add("out");
     if(!e.external) card.onclick=()=>openDetail(e);
     return card;
@@ -846,10 +860,10 @@ function load(){
   });
 }
 $("#toMine").onclick=()=>{ renderMine(); show("mine"); };
-$("#mBack").onclick=()=>show("list");
-$("#dBack").onclick=()=>{ try{ history.replaceState(null,"",location.pathname+(/demo=1/.test(location.search)?"?demo=1":"")); }catch(x){} show("list"); };
+$("#mBack").onclick=()=>goList();
+$("#dBack").onclick=()=>goList();
 $("#fBack").onclick=()=>openDetail(EV,false);
-$("#doHome").onclick=()=>show("list");
+$("#doHome").onclick=()=>goList();
 
 // 先に一覧を出す（前回の控え → だれでも見られる一覧）。自分の申込などは、LINEの確認のあとに入れ替わる
 function showPublic(events, companies, logos){
