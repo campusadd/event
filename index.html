@@ -608,7 +608,7 @@ function titleParts(t){ t=String(t||"");
 const restCo = n => { const a=String(n||""), b=shortCo(a); return a===b ? "" : a.slice(b.length).trim().replace(/^[（(]|[）)]$/g,""); };
 const shortCo = n => String(n||"").replace(/[（(].*$/,"").replace(/[\s　]+\S*(支社|支店|営業所|事業所|本社)$/,"").trim() || n;
 /* 業界を、学生にわかる大きな分け方にまとめる（しぼり込みのボタン用）。当てはまらない業界は「その他」 */
-const IND_GROUPS=[["IT・Web",/IT|Web|ウェブ|通信|Wi-?Fi|システム|ソフト|BPO|デジタル|エンジニア|広告/i],["自動車",/自動車|車|トラック|バス/],["医療・福祉",/医療|医薬|福祉|介護|病院/],["金融・保険",/銀行|保険|証券|金融|信用金庫/],["建設・設備",/建|設備|自動ドア|機械|メーカー|製造|レンタル/],["ホテル・観光",/ホテル|旅館|観光|旅行/],["警備",/警備/],["小売・サービス",/小売|販売|サービス|棚卸/]];
+const IND_GROUPS=[["IT・Web",/IT|Web|ウェブ|通信|Wi-?Fi|システム|ソフト|BPO|デジタル|エンジニア|広告/i],["自動車",/自動車|車|トラック|バス/],["医療・福祉",/医療|医薬|福祉|介護|病院/],["金融・保険",/銀行|保険|証券|金融|信用金庫/],["建設・設備",/建|設備|自動ドア|機械|メーカー|製造|レンタル/],["ホテル・観光",/ホテル|旅館|観光|旅行/],["外食・食品",/外食|飲食|食品|レストラン/],["警備",/警備/],["小売・サービス",/小売|販売|サービス|棚卸/]];
 const indGroup = ind => { const t=String(ind||""); const g=IND_GROUPS.find(([,re])=>re.test(t)); return g?g[0]:"その他"; };
 function coCard(co,evs){
   const nx=evs.map(e=>nextFromText(e.dates)).filter(Boolean).sort((a,b)=>a.t-b.t)[0];
