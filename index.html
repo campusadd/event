@@ -244,6 +244,12 @@ button{font:inherit;color:inherit}
 .clogo img{display:block;max-width:100%;max-height:46px;width:auto;height:auto;object-fit:contain}
 .cohead .clogo img{max-height:48px}
 .cind{font-size:11px;color:var(--muted)}
+.cocard .ch .cind{justify-self:start;font-size:11px;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:1px 8px}
+.indf{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 0}
+.indf button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:inherit;font-family:inherit}
+.indf button small{font-size:11px;color:var(--muted);margin-left:3px}
+.indf button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.indf button[aria-pressed="true"] small{color:#fff}
 .cname{font-size:16px;font-weight:700;line-height:1.4}
 .cohead .cname{font-size:19px}
 .cpoint{margin:0;font-size:13px;line-height:1.65}
@@ -454,7 +460,7 @@ function demoApi(){
 }
 
 // ---- 状態 ----
-let DATA={events:[],me:{registered:false,apps:[]}}, EV=null, SLOT=null, FILTER="すべて", sending=false;
+let DATA={events:[],me:{registered:false,apps:[]}}, EV=null, SLOT=null, FILTER="すべて", INDF="すべて", sending=false;
 const md = d => { const [,m,dd]=d.split("/").map(Number); return `${m}/${dd}`; };
 const whenText = s => `${md(s.date)}（${s.w}）${s.start}${s.end?"〜"+s.end:""}`;
 // 日ごとにまとめる：[{date, w, list:[slot…]}]（日付順）
@@ -551,7 +557,12 @@ function renderList(){
   // スポンサー企業のイベントは、「企業」シートにある会社ごとに1枚のカードにまとめる（シートにない会社のイベントは、今までどおり1件1枚）
   const cos=(DATA.companies||[]).filter(co=>spon.some(e=>co.events.includes(e.id)));
   const loose=spon.filter(e=>!cos.some(co=>co.events.includes(e.id)));
-  const sponCards=[...cos.map(co=>coCard(co,spon.filter(e=>co.events.includes(e.id)))), ...loose.map(card)];
+  /* 業界でしぼり込む（3つ以上の業界があるときだけボタンを出す） */
+  const gs=[...new Set(cos.map(co=>indGroup(co.ind)))].sort((a,b)=>{ const o=x=>{ const i=IND_GROUPS.findIndex(g=>g[0]===x); return i<0?99:i; }; return o(a)-o(b); });
+  if(INDF!=="すべて" && !gs.includes(INDF)) INDF="すべて";
+  const cosF=INDF==="すべて"?cos:cos.filter(co=>indGroup(co.ind)===INDF);
+  const indBar=gs.length>=3 ? el("div",{className:"indf",role:"group","aria-label":"業界でしぼり込む"},["すべて",...gs].map(g=>{ const n=g==="すべて"?cos.length:cos.filter(co=>indGroup(co.ind)===g).length; const b=el("button",{type:"button"},[g, el("small",{textContent:String(n)})]); b.setAttribute("aria-pressed",String(g===INDF)); b.onclick=()=>{ INDF=g; renderList(); const t=box.querySelector(".indf"); if(t) t.scrollIntoView({block:"start",behavior:"smooth"}); }; return b; })) : null;
+  const sponCards=[...(indBar?[indBar]:[]), ...cosF.map(co=>coCard(co,spon.filter(e=>co.events.includes(e.id)))), ...(INDF==="すべて"?loose.map(card):[])];
   const grp=(t,s,arr)=>[el("div",{className:"grp"},[el("b",{textContent:t}),el("span",{textContent:s})]), ...arr];
   box.replaceChildren(...(own.length && sponCards.length
     ? [...grp("Campus Addで開催","Campus Addの会場で開く、ここだけの講座・イベント",own.map(card)), ...grp("スポンサー企業のイベント","Campus Addのスポンサー企業が開く説明会・インターンなど。申込は企業のページから",sponCards)]
@@ -596,6 +607,9 @@ function titleParts(t){ t=String(t||"");
 // 省いた部分（支社名など）は、社名の下に小さく出す
 const restCo = n => { const a=String(n||""), b=shortCo(a); return a===b ? "" : a.slice(b.length).trim().replace(/^[（(]|[）)]$/g,""); };
 const shortCo = n => String(n||"").replace(/[（(].*$/,"").replace(/[\s　]+\S*(支社|支店|営業所|事業所|本社)$/,"").trim() || n;
+/* 業界を、学生にわかる大きな分け方にまとめる（しぼり込みのボタン用）。当てはまらない業界は「その他」 */
+const IND_GROUPS=[["IT・Web",/IT|Web|ウェブ|通信|Wi-?Fi|システム|ソフト|BPO|デジタル|エンジニア|広告/i],["自動車",/自動車|車|トラック|バス/],["医療・福祉",/医療|医薬|福祉|介護|病院/],["金融・保険",/銀行|保険|証券|金融|信用金庫/],["建設・設備",/建|設備|自動ドア|機械|メーカー|製造|レンタル/],["ホテル・観光",/ホテル|旅館|観光|旅行/],["警備",/警備/],["小売・サービス",/小売|販売|サービス|棚卸/]];
+const indGroup = ind => { const t=String(ind||""); const g=IND_GROUPS.find(([,re])=>re.test(t)); return g?g[0]:"その他"; };
 function coCard(co,evs){
   const nx=evs.map(e=>nextFromText(e.dates)).filter(Boolean).sort((a,b)=>a.t-b.t)[0];
   const card=el("button",{type:"button",className:"cocard reveal"},[
